@@ -214,6 +214,48 @@
           </div>
         </div>
 
+        <!-- PoC Video Demonstration -->
+        <section id="poc-demo" class="space-y-3">
+          <div
+            class="mx-auto max-w-2xl overflow-hidden rounded-xl border border-gray-800 bg-[#0b101b] p-3 space-y-2"
+          >
+            <div
+              class="flex items-center justify-between font-mono text-[11px] text-gray-400"
+            >
+              <span>PoC Demonstration · Cynthion + Debian Kernel</span>
+              <a
+                href="./assets/usb2shell-demo.mp4"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-emerald-400 hover:underline"
+              >
+                Open MP4 ↗
+              </a>
+            </div>
+
+            <video
+              id="pocVideo"
+              controls
+              preload="metadata"
+              playsinline
+              crossorigin="anonymous"
+              class="mx-auto max-h-72 w-full rounded-lg border border-gray-800 bg-black object-contain"
+            >
+              <source src="./assets/usb2shell-demo.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video.
+            </video>
+
+            <p
+              id="videoFallback"
+              class="hidden font-mono text-[11px] text-amber-300"
+            >
+              Could not load stream directly in browser (possible hotlink
+              restriction on usb2shell.com). Use "Open MP4" above or download
+              the video locally into your repo.
+            </p>
+          </div>
+        </section>
+
         <div class="grid gap-6 md:grid-cols-3">
           <div
             class="rounded-xl border border-gray-800 bg-gray-900/60 p-5 space-y-2.5"
@@ -910,6 +952,18 @@ bash usb2shell-check.sh -d -s</pre
           setTimeout(() => (btn.textContent = "Copy"), 1500);
         });
       });
+
+      const pocVideo = document.getElementById("pocVideo");
+      const videoFallback = document.getElementById("videoFallback");
+      if (pocVideo && videoFallback) {
+        pocVideo.addEventListener(
+          "error",
+          () => {
+            videoFallback.classList.remove("hidden");
+          },
+          true
+        );
+      }
 
       // Initial render
       evaluateKernel();
