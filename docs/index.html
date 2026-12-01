@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>usb2shell-check | CVE-2026-98232 Security Documentation</title>
+    <link rel="stylesheet" href="./assets/css/cookie.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -52,6 +53,21 @@
         box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
       }
     </style>
+    <!-- Google recaptcha -->
+    <script src="https://www.google.com/recaptcha/enterprise.js?render=6LfAaTwuAAAAAK2hUiSH0DtpUc6gL1Ffk6wiI85i"></script>
+    <!-- Google Tag Manager -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtm.js?id=GTM-MH3N22GP"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+    </script>
+    <!-- End Google Tag Manager -->
   </head>
   <body
     class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200"
@@ -758,6 +774,25 @@ bash usb2shell-check.sh -d -s</pre
         </div>
       </section>
     </main>
+
+    <!-- Banner Cookies -->
+    <div id="cookie-banner" class="cookie-banner" style="display: none">
+      <script src="./assets/js/cookies.js"></script>
+      <div class="cookie-content">
+        <p>
+          We use analytics cookies (Google Analytics) to improve the site. You
+          can accept or decline tracking.
+        </p>
+        <div class="cookie-buttons">
+          <button id="cookie-reject" class="btn-cookie btn-reject">
+            Reject
+          </button>
+          <button id="cookie-accept" class="btn-cookie btn-accept">
+            Accept
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Footer -->
     <footer class="border-t border-gray-800/80 bg-[#070a12] py-8">
