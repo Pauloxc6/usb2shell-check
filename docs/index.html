@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>usb2shell-check | CVE-2026-98232 Security Documentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              mono: [
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "Monaco",
+                "Consolas",
+                "monospace",
+              ],
+              sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+            },
+            colors: {
+              cyber: {
+                bg: "#090d16",
+                card: "#111827",
+                border: "#1f2937",
+                accent: "#10b981",
+                warn: "#f59e0b",
+                danger: "#ef4444",
+                cyan: "#06b6d4",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #090d16;
+        color: #e5e7eb;
+      }
+      .grid-bg {
+        background-image: radial-gradient(
+          rgba(16, 185, 129, 0.12) 1px,
+          transparent 1px
+        );
+        background-size: 24px 24px;
+      }
+      .glow-emerald {
+        box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
+      }
+    </style>
+  </head>
+  <body
+    class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200"
+  >
+    <!-- Navbar -->
+    <header
+      class="sticky top-0 z-50 border-b border-gray-800/80 bg-[#090d16]/90 backdrop-blur"
+    >
+      <div
+        class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6"
+      >
+        <a
+          href="#"
+          class="flex items-center gap-2.5 font-mono text-sm font-bold tracking-tight text-white"
+        >
+          <span
+            class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"
+          ></span>
+          <span>usb2shell-check</span>
+          <span
+            class="rounded border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-xs text-red-400"
+            >CVE-2026-98232</span
+          >
+        </a>
+        <nav class="hidden md:flex items-center gap-6 text-sm text-gray-400">
+          <a href="#overview" class="hover:text-emerald-400 transition"
+            >Overview</a
+          >
+          <a href="#checker" class="hover:text-emerald-400 transition"
+            >Kernel Checker</a
+          >
+          <a href="#root-cause" class="hover:text-emerald-400 transition"
+            >Technical Root Cause</a
+          >
+          <a href="#mitigation" class="hover:text-emerald-400 transition"
+            >Mitigation</a
+          >
+          <a href="#timeline" class="hover:text-emerald-400 transition"
+            >Timeline</a
+          >
+        </nav>
+        <div class="flex items-center gap-3">
+          <a
+            href="https://usb2shell.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg border border-gray-700 bg-gray-800/70 px-3 py-1.5 text-xs font-medium text-gray-200 hover:border-emerald-500/50 hover:text-emerald-300 transition"
+          >
+            Advisory ↗
+          </a>
+          <a
+            href="https://github.com/Pauloxc6"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition"
+          >
+            @Pauloxc6
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="grid-bg border-b border-gray-800/80">
+      <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div
+              class="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-mono text-amber-300"
+            >
+              <span>Linux Kernel · SCSI Core (scsi_cdl_enable)</span>
+              <span>•</span>
+              <span>Physical USB Vector</span>
+            </div>
+
+            <h1
+              class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl"
+            >
+              <span class="text-emerald-400 font-mono">usb2shell</span> &amp;
+              <span class="text-red-400 font-mono">CVE-2026-98232</span>
+            </h1>
+
+            <p class="text-base leading-relaxed text-gray-300 sm:text-lg">
+              A stack out-of-bounds vulnerability in the Linux kernel's SCSI
+              Command Duration Limits (CDL) initialization routine, triggered
+              automatically when a USB mass storage device is plugged
+              in—requiring no user login, mount action, or interaction.
+            </p>
+
+            <div class="flex flex-wrap gap-3 pt-1">
+              <a
+                href="#checker"
+                class="rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-gray-950 hover:bg-emerald-400 transition"
+              >
+                Test Kernel Version
+              </a>
+              <a
+                href="#cli-tool"
+                class="rounded-lg border border-gray-700 bg-gray-900 px-5 py-2.5 font-mono text-sm font-medium text-gray-200 hover:border-gray-500 transition"
+              >
+                Run usb2shell-check.sh
+              </a>
+            </div>
+          </div>
+
+          <!-- Terminal Preview Card -->
+          <div class="lg:col-span-5">
+            <div
+              class="overflow-hidden rounded-xl border border-gray-800 bg-[#0b101b] glow-emerald"
+            >
+              <div
+                class="flex items-center justify-between border-b border-gray-800 bg-gray-900/90 px-4 py-2.5"
+              >
+                <div class="flex items-center gap-1.5">
+                  <span class="h-3 w-3 rounded-full bg-red-500/80"></span>
+                  <span class="h-3 w-3 rounded-full bg-yellow-500/80"></span>
+                  <span class="h-3 w-3 rounded-full bg-green-500/80"></span>
+                </div>
+                <span class="font-mono text-xs text-gray-400"
+                  >bash — usb2shell-check.sh</span
+                >
+              </div>
+              <pre
+                class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-gray-300"
+              ><span class="text-yellow-400">      ▌  ▞▀▖   ▌     ▜▜      ▌        ▌  
+▌ ▌▞▀▘▛▀▖ ▗▘▞▀▘▛▀▖▞▀▖▐▐▄▄▖▞▀▖▛▀▖▞▀▖▞▀▖▌▗▘
+▌ ▌▝▀▖▌ ▌▗▘ ▝▀▖▌ ▌▛▀ ▐▐   ▌ ▖▌ ▌▛▀ ▌ ▖▛▚ 
+▝▀▘▀▀ ▀▀ ▀▀▘▀▀ ▘ ▘▝▀▘ ▘▘  ▝▀ ▘ ▘▝▀▘▝▀ ▘ ▘</span>
+
+<span class="text-blue-400">Version:</span> <span class="text-white">v1.0.0</span>
+<span class="text-blue-400">By:</span> <span class="text-red-400">@Pauloxc6</span>
+<span class="text-emerald-400">[*]</span> Checking Connection With: <span class="text-blue-400">usb://host@linux</span>
+<span class="text-emerald-400">[+] Not Vulnerable!</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="mx-auto max-w-6xl space-y-16 px-4 py-14 sm:px-6">
+      <!-- Overview & Exposure Criteria -->
+      <section id="overview" class="space-y-6">
+        <div
+          class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end"
+        >
+          <div>
+            <h2 class="text-2xl font-bold text-white">
+              Vulnerability Overview
+            </h2>
+            <p class="text-sm text-gray-400">
+              Summary based on the official technical disclosure at
+              <a
+                href="https://usb2shell.com/"
+                target="_blank"
+                class="text-emerald-400 underline hover:text-emerald-300"
+                >usb2shell.com</a
+              >
+            </p>
+          </div>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-3">
+          <div
+            class="rounded-xl border border-gray-800 bg-gray-900/60 p-5 space-y-2.5"
+          >
+            <div
+              class="font-mono text-xs uppercase tracking-wider text-emerald-400"
+            >
+              01 · Affected Scope
+            </div>
+            <h3 class="text-lg font-semibold text-white">
+              Linux 6.5 and Newer
+            </h3>
+            <p class="text-sm leading-relaxed text-gray-400">
+              Command Duration Limits (CDL) support was introduced in Linux 6.5.
+              Unpatched kernels from 6.5 up to the fixed stable releases are
+              exposed during automatic SCSI device probing.
+            </p>
+          </div>
+
+          <div
+            class="rounded-xl border border-gray-800 bg-gray-900/60 p-5 space-y-2.5"
+          >
+            <div
+              class="font-mono text-xs uppercase tracking-wider text-amber-400"
+            >
+              02 · Attack Vector
+            </div>
+            <h3 class="text-lg font-semibold text-white">
+              Physical USB Access
+            </h3>
+            <p class="text-sm leading-relaxed text-gray-400">
+              Requires brief physical access to an active USB port on systems
+              with <code class="text-gray-200">usb-storage</code> or
+              <code class="text-gray-200">uas</code> enabled (kiosks, POS
+              terminals, EV chargers, automotive IVI, industrial HMIs).
+            </p>
+          </div>
+
+          <div
+            class="rounded-xl border border-gray-800 bg-gray-900/60 p-5 space-y-2.5"
+          >
+            <div
+              class="font-mono text-xs uppercase tracking-wider text-red-400"
+            >
+              03 · Impact
+            </div>
+            <h3 class="text-lg font-semibold text-white">
+              Stack Leak &amp; Root Exec
+            </h3>
+            <p class="text-sm leading-relaxed text-gray-400">
+              Leaks up to 64 bytes of kernel stack memory (defeating KASLR) and
+              clears 1 stack byte at a controlled offset, chained to achieve
+              root command execution on unhardened kernels.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Kernel Checker -->
+      <section
+        id="checker"
+        class="rounded-2xl border border-gray-800 bg-gray-900/70 p-6 sm:p-8 space-y-6"
+      >
+        <div class="space-y-1">
+          <span
+            class="font-mono text-xs uppercase tracking-wider text-emerald-400"
+            >Interactive Audit Tool</span
+          >
+          <h2 class="text-2xl font-bold text-white">
+            Kernel Version &amp; Exposure Simulator
+          </h2>
+          <p class="text-sm text-gray-400">
+            Enter the output of
+            <code
+              class="rounded bg-gray-800 px-1.5 py-0.5 font-mono text-emerald-300"
+              >uname -r</code
+            >
+            and your host USB configuration to evaluate CVE-2026-98232 exposure.
+          </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-7 space-y-4">
+            <div>
+              <label
+                for="kernelInput"
+                class="block text-xs font-mono uppercase text-gray-400 mb-1.5"
+                >Kernel Release (`uname -r`)</label
+              >
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="kernelInput"
+                  type="text"
+                  value="6.12.22+bpo-amd64"
+                  placeholder="e.g., 6.6.111, 6.12.112, 6.18.54-1-void"
+                  class="w-full rounded-lg border border-gray-700 bg-[#090d16] px-3.5 py-2.5 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none"
+                />
+                <button
+                  id="checkBtn"
+                  class="shrink-0 rounded-lg bg-emerald-500 px-5 py-2.5 font-mono text-sm font-semibold text-gray-950 hover:bg-emerald-400 transition"
+                >
+                  Evaluate
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick presets -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-gray-500 font-mono">Presets:</span>
+              <button
+                type="button"
+                class="preset-btn rounded border border-gray-700 bg-gray-800/80 px-2.5 py-1 font-mono text-gray-300 hover:border-emerald-500"
+                data-ver="6.12.22+bpo-amd64"
+              >
+                6.12.22+bpo-amd64
+              </button>
+              <button
+                type="button"
+                class="preset-btn rounded border border-gray-700 bg-gray-800/80 px-2.5 py-1 font-mono text-gray-300 hover:border-emerald-500"
+                data-ver="6.6.111"
+              >
+                6.6.111
+              </button>
+              <button
+                type="button"
+                class="preset-btn rounded border border-gray-700 bg-gray-800/80 px-2.5 py-1 font-mono text-gray-300 hover:border-emerald-500"
+                data-ver="6.6.158"
+              >
+                6.6.158
+              </button>
+              <button
+                type="button"
+                class="preset-btn rounded border border-gray-700 bg-gray-800/80 px-2.5 py-1 font-mono text-gray-300 hover:border-emerald-500"
+                data-ver="6.18.54"
+              >
+                6.18.54
+              </button>
+              <button
+                type="button"
+                class="preset-btn rounded border border-gray-700 bg-gray-800/80 px-2.5 py-1 font-mono text-gray-300 hover:border-emerald-500"
+                data-ver="6.1.90"
+              >
+                6.1.90
+              </button>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 pt-1">
+              <label
+                class="flex items-center justify-between rounded-lg border border-gray-800 bg-[#090d16] px-3.5 py-2.5 text-xs"
+              >
+                <span class="text-gray-300 font-mono"
+                  >usb-storage / uas active</span
+                >
+                <input
+                  id="usbStorageToggle"
+                  type="checkbox"
+                  checked
+                  class="h-4 w-4 accent-emerald-500"
+                />
+              </label>
+              <label
+                class="flex items-center justify-between rounded-lg border border-gray-800 bg-[#090d16] px-3.5 py-2.5 text-xs"
+              >
+                <span class="text-gray-300 font-mono"
+                  >authorized_default = 1</span
+                >
+                <input
+                  id="usbAuthToggle"
+                  type="checkbox"
+                  checked
+                  class="h-4 w-4 accent-emerald-500"
+                />
+              </label>
+            </div>
+          </div>
+
+          <!-- Output Panel -->
+          <div
+            id="resultBox"
+            class="lg:col-span-5 flex flex-col justify-between rounded-xl border border-gray-800 bg-[#090d16] p-5 font-mono text-xs"
+          >
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Fixed Releases Table -->
+        <div class="pt-4">
+          <h3
+            class="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-300 font-mono"
+          >
+            Upstream Fixed Releases
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-gray-800">
+            <table class="w-full text-left font-mono text-xs">
+              <thead class="border-b border-gray-800 bg-gray-950 text-gray-400">
+                <tr>
+                  <th class="px-4 py-3">Kernel Branch</th>
+                  <th class="px-4 py-3">First Patched Release</th>
+                  <th class="px-4 py-3">Status / Notes</th>
+                </tr>
+              </thead>
+              <tbody
+                class="divide-y divide-gray-800/80 bg-[#0b101b] text-gray-300"
+              >
+                <tr>
+                  <td class="px-4 py-2.5 text-gray-400">&lt; 6.5</td>
+                  <td class="px-4 py-2.5 text-emerald-400">Not Affected</td>
+                  <td class="px-4 py-2.5 text-gray-400">
+                    SCSI CDL support was introduced in Linux 6.5
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5">6.6.y (LTS)</td>
+                  <td class="px-4 py-2.5 text-emerald-400">6.6.158</td>
+                  <td class="px-4 py-2.5 text-gray-400">
+                    Stable backport (<code class="text-gray-200"
+                      >39491a1ae930</code
+                    >)
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5">6.12.y (LTS)</td>
+                  <td class="px-4 py-2.5 text-emerald-400">6.12.112</td>
+                  <td class="px-4 py-2.5 text-gray-400">
+                    Stable backport (<code class="text-gray-200"
+                      >60b0b8ce803e</code
+                    >)
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5">6.18.y</td>
+                  <td class="px-4 py-2.5 text-emerald-400">6.18.54</td>
+                  <td class="px-4 py-2.5 text-gray-400">
+                    Stable backport (<code class="text-gray-200"
+                      >6233d0b3ef46</code
+                    >)
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5">7.2.y</td>
+                  <td class="px-4 py-2.5 text-emerald-400">7.2.8</td>
+                  <td class="px-4 py-2.5 text-gray-400">
+                    Stable backport (<code class="text-gray-200"
+                      >99a6e4a9176d</code
+                    >)
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5">mainline</td>
+                  <td class="px-4 py-2.5 text-emerald-400">7.3+</td>
+                  <td class="px-4 py-2.5 text-gray-400">
+                    Upstream fix commit
+                    <code class="text-gray-200">3d676e458fe0</code>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Root Cause & Stack Visualizer -->
+      <section id="root-cause" class="space-y-6">
+        <div class="space-y-1">
+          <span class="font-mono text-xs uppercase tracking-wider text-cyan-400"
+            >Deep Dive</span
+          >
+          <h2 class="text-2xl font-bold text-white">
+            Root Cause in
+            <code class="text-cyan-300 font-mono">scsi_cdl_enable()</code>
+          </h2>
+          <p class="text-sm text-gray-400">
+            When a USB device presents itself as an ATA device supporting
+            Command Duration Limits, the kernel reads a MODE SENSE page into a
+            64-byte stack buffer without validating the device-supplied header
+            lengths.
+          </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-12">
+          <!-- Code Block -->
+          <div
+            class="lg:col-span-6 rounded-xl border border-gray-800 bg-[#0b101b] p-5 space-y-3"
+          >
+            <div
+              class="flex items-center justify-between text-xs font-mono text-gray-400"
+            >
+              <span>drivers/scsi/scsi.c</span>
+              <span class="text-red-400">Unvalidated MODE SENSE lengths</span>
+            </div>
+            <pre
+              class="overflow-x-auto rounded-lg bg-gray-950 p-4 font-mono text-xs leading-relaxed text-gray-300"
+            ><code><span class="text-gray-500">/* 64-byte stack buffer */</span>
+<span class="text-purple-400">unsigned char</span> buf[64];
+
+<span class="text-gray-500">/* Unsigned underflow wraps to a large value -> clamped to 64 */</span>
+len = <span class="text-cyan-300">min_t</span>(size_t, <span class="text-purple-400">sizeof</span>(buf),
+            data.length - data.header_length -
+            data.block_descriptor_length);
+
+<span class="text-gray-500">/* Pointer advances past buf[64] into adjacent kernel stack */</span>
+buf_data = buf + data.header_length +
+           data.block_descriptor_length;</code></pre>
+            <p class="text-xs leading-relaxed text-gray-400">
+              If
+              <code class="text-gray-200"
+                >header_length + block_descriptor_length</code
+              >
+              exceeds <code class="text-gray-200">data.length</code>, the
+              subtraction wraps around, setting
+              <code class="text-gray-200">len = 64</code> while
+              <code class="text-gray-200">buf_data</code> points beyond
+              <code class="text-gray-200">buf[64]</code>. The kernel
+              subsequently transmits 64 bytes of kernel stack back to the USB
+              device and clears a single byte at a chosen stack offset.
+            </p>
+          </div>
+
+          <!-- Interactive Stack Offset Slider -->
+          <div
+            class="lg:col-span-6 rounded-xl border border-gray-800 bg-gray-900/60 p-5 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs uppercase text-amber-400"
+                >Interactive Stack Frame Visualizer</span
+              >
+              <span id="offsetLabel" class="font-mono text-xs text-white"
+                >Offset: +72 bytes (OOB)</span
+              >
+            </div>
+
+            <input
+              id="offsetSlider"
+              type="range"
+              min="0"
+              max="96"
+              value="72"
+              class="w-full accent-amber-400 cursor-pointer"
+            />
+
+            <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+              <div
+                class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3"
+              >
+                <div class="text-emerald-400 font-semibold">buf[0 .. 63]</div>
+                <div class="text-gray-400 text-[11px] mt-1">
+                  Intended 64-byte stack buffer for MODE SENSE response
+                </div>
+              </div>
+              <div
+                class="rounded-lg border border-red-500/30 bg-red-500/10 p-3"
+              >
+                <div class="text-red-400 font-semibold">
+                  Stack Frame [+64 .. +128]
+                </div>
+                <div class="text-gray-400 text-[11px] mt-1">
+                  Saved registers, pointers &amp; return context (KASLR leak +
+                  1-byte zeroing)
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="stackStatus"
+              class="rounded-lg border border-gray-800 bg-gray-950 p-3.5 font-mono text-xs text-gray-300"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLI Tool & Mitigations -->
+      <section id="mitigation" class="grid gap-8 lg:grid-cols-12">
+        <!-- CLI Usage -->
+        <div
+          id="cli-tool"
+          class="lg:col-span-6 rounded-xl border border-gray-800 bg-gray-900/60 p-6 space-y-4"
+        >
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-white">Local Checker Usage</h2>
+            <span
+              class="rounded bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs text-emerald-300"
+              >usb2shell-check.sh</span
+            >
+          </div>
+          <p class="text-sm text-gray-400">
+            Inspect your host kernel branch, loaded
+            <code class="text-gray-200">usb_storage</code> /
+            <code class="text-gray-200">uas</code> modules, and
+            <code class="text-gray-200">authorized_default</code> USB bus
+            policies:
+          </p>
+
+          <div
+            class="relative rounded-lg border border-gray-800 bg-[#090d16] p-4 font-mono text-xs text-gray-200"
+          >
+            <button
+              id="copyCliBtn"
+              class="absolute right-3 top-3 rounded border border-gray-700 bg-gray-800 px-2.5 py-1 text-[11px] text-gray-300 hover:border-emerald-500 hover:text-emerald-300 transition"
+            >
+              Copy
+            </button>
+            <pre id="cliCommands" class="overflow-x-auto leading-relaxed">
+# Run local vulnerability &amp; USB driver scan
+bash usb2shell-check.sh -s
+
+# Run with debug tracing enabled
+bash usb2shell-check.sh -d -s</pre
+            >
+          </div>
+
+          <p class="text-xs text-gray-400">
+            Note: Distribution vendors often backport upstream commit
+            <code class="text-emerald-300">3d676e458fe0</code> without
+            incrementing the upstream kernel version number. Always verify your
+            distro's security tracker.
+          </p>
+        </div>
+
+        <!-- Hardening & Mitigations -->
+        <div
+          class="lg:col-span-6 rounded-xl border border-gray-800 bg-gray-900/60 p-6 space-y-4"
+        >
+          <h2 class="text-xl font-bold text-white">
+            Remediation &amp; Hardening
+          </h2>
+          <ul class="space-y-3 text-sm text-gray-300">
+            <li class="rounded-lg border border-gray-800 bg-[#090d16] p-3.5">
+              <div class="font-semibold text-emerald-400">
+                1. Update Kernel or Backport Fix
+              </div>
+              <p class="text-xs text-gray-400 mt-1">
+                Upgrade to Linux <code class="text-gray-200">6.6.158</code>,
+                <code class="text-gray-200">6.12.112</code>,
+                <code class="text-gray-200">6.18.54</code>,
+                <code class="text-gray-200">7.2.8</code>, or
+                <code class="text-gray-200">7.3+</code> (commit
+                <code class="text-gray-200">3d676e458fe0</code>).
+              </p>
+            </li>
+            <li class="rounded-lg border border-gray-800 bg-[#090d16] p-3.5">
+              <div class="font-semibold text-amber-400">
+                2. Block USB Mass Storage Drivers
+              </div>
+              <p class="text-xs text-gray-400 mt-1">
+                On systems that do not require USB storage, prevent
+                <code class="text-gray-200">usb-storage</code> and
+                <code class="text-gray-200">uas</code> from loading via modprobe
+                blacklisting (<code class="text-gray-200"
+                  >install usb-storage /bin/true</code
+                >).
+              </p>
+            </li>
+            <li class="rounded-lg border border-gray-800 bg-[#090d16] p-3.5">
+              <div class="font-semibold text-cyan-400">
+                3. Enforce USB Allow-Listing
+              </div>
+              <p class="text-xs text-gray-400 mt-1">
+                Deploy <strong>USBGuard</strong> or set
+                <code class="text-gray-200"
+                  >/sys/bus/usb/devices/usb*/authorized_default</code
+                >
+                to <code class="text-gray-200">0</code> to block automatic
+                scanning of untrusted physical USB devices.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Timeline -->
+      <section id="timeline" class="space-y-4">
+        <h2 class="text-xl font-bold text-white">Disclosure Timeline (2026)</h2>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 font-mono text-xs">
+          <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4">
+            <div class="text-emerald-400">2026-08-26</div>
+            <div class="mt-1 text-gray-200 font-sans font-medium">
+              Vulnerability discovered by Drivesec research team
+            </div>
+          </div>
+          <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4">
+            <div class="text-emerald-400">2026-09-02 / 09-09</div>
+            <div class="mt-1 text-gray-200 font-sans font-medium">
+              Reported to linux-scsi; fix committed (<code class="text-gray-300"
+                >3d676e458fe0</code
+              >)
+            </div>
+          </div>
+          <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4">
+            <div class="text-emerald-400">2026-10-06</div>
+            <div class="mt-1 text-gray-200 font-sans font-medium">
+              CVE-2026-98232 published by the Linux CNA
+            </div>
+          </div>
+          <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4">
+            <div class="text-emerald-400">2026-11-30</div>
+            <div class="mt-1 text-gray-200 font-sans font-medium">
+              Public technical advisory &amp; PoC details released
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800/80 bg-[#070a12] py-8">
+      <div
+        class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-gray-500 sm:flex-row sm:px-6"
+      >
+        <div>
+          <span class="font-mono text-gray-300">usb2shell-check</span> by
+          <a
+            href="https://github.com/Pauloxc6"
+            target="_blank"
+            class="text-emerald-400 hover:underline"
+            >@Pauloxc6</a
+          >
+          · Documentation for
+          <span class="font-mono text-gray-400">CVE-2026-98232</span>
+        </div>
+        <div class="flex items-center gap-4 font-mono">
+          <a
+            href="https://usb2shell.com/"
+            target="_blank"
+            class="hover:text-gray-300"
+            >usb2shell.com</a
+          >
+          <span>•</span>
+          <a
+            href="https://www.cve.org/CVERecord?id=CVE-2026-98232"
+            target="_blank"
+            class="hover:text-gray-300"
+            >CVE Record</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- Interactive Logic -->
+    <script>
+      const fixedVersions = {
+        6.6: [6, 6, 158],
+        6.12: [6, 12, 112],
+        6.18: [6, 18, 54],
+        7.2: [7, 2, 8],
+      };
+
+      function parseKernel(str) {
+        const clean = str.trim().split(/[-_+]/)[0];
+        const parts = clean.split(".").map((n) => parseInt(n, 10));
+        if (parts.length < 2 || parts.some(isNaN)) return null;
+        return [parts[0], parts[1], parts[2] || 0];
+      }
+
+      function compareSemver(a, b) {
+        for (let i = 0; i < 3; i++) {
+          if (a[i] > b[i]) return 1;
+          if (a[i] < b[i]) return -1;
+        }
+        return 0;
+      }
+
+      function evaluateKernel() {
+        const raw = document.getElementById("kernelInput").value;
+        const usbStorage = document.getElementById("usbStorageToggle").checked;
+        const usbAuth = document.getElementById("usbAuthToggle").checked;
+        const box = document.getElementById("resultBox");
+
+        const parsed = parseKernel(raw);
+        if (!parsed) {
+          box.innerHTML = `
+          <div class="text-amber-400 font-semibold">[?] Invalid kernel string</div>
+          <p class="text-gray-400 mt-2">Enter a valid semantic version such as <span class="text-white">6.12.22+bpo-amd64</span> or <span class="text-white">6.6.158</span>.</p>
+        `;
+          return;
+        }
+
+        const [maj, min, pat] = parsed;
+        const branch = `${maj}.${min}`;
+        let status = "vulnerable";
+        let reason = "";
+        let target = "";
+
+        if (maj < 6 || (maj === 6 && min < 5)) {
+          status = "safe";
+          reason = `Kernel ${branch}.${pat} predates Linux 6.5 (SCSI CDL not present).`;
+        } else if (maj > 7 || (maj === 7 && min >= 3)) {
+          status = "safe";
+          reason = `Kernel ${branch}.${pat} includes upstream fix 3d676e458fe0.`;
+        } else if (fixedVersions[branch]) {
+          const fix = fixedVersions[branch];
+          target = fix.join(".");
+          if (compareSemver(parsed, fix) >= 0) {
+            status = "safe";
+            reason = `Kernel ${branch}.${pat} meets or exceeds patched release ${target}.`;
+          } else {
+            status = "vulnerable";
+            reason = `Kernel ${branch}.${pat} is older than patched release ${target}.`;
+          }
+        } else {
+          status = "vulnerable";
+          reason = `Branch ${branch}.y is unpatched or End-of-Life without an upstream CDL length check.`;
+          target = "6.6.158+ / 6.12.112+ / 7.3+";
+        }
+
+        if (status === "safe") {
+          box.innerHTML = `
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 rounded bg-emerald-500/15 px-2.5 py-1 text-emerald-400 font-bold">
+              [+] NOT VULNERABLE
+            </div>
+            <p class="text-gray-300 leading-relaxed">${reason}</p>
+          </div>
+          <div class="mt-4 border-t border-gray-800 pt-3 text-gray-500">
+            usb-storage/uas: <span class="text-gray-300">${
+              usbStorage ? "enabled" : "disabled"
+            }</span> ·
+            authorized_default: <span class="text-gray-300">${
+              usbAuth ? "1" : "0"
+            }</span>
+          </div>
+        `;
+        } else {
+          const riskLevel = !usbStorage
+            ? "Low practical risk (no usb-storage/uas driver active), kernel update still recommended."
+            : !usbAuth
+            ? "Mitigated on unauthorized ports (authorized_default=0), kernel remains unpatched."
+            : "HIGH EXPOSURE: Automatic scan triggers on physical USB plug-in unless vendor backported 3d676e458fe0.";
+
+          box.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="inline-flex items-center gap-2 rounded bg-red-500/15 px-2.5 py-1 text-red-400 font-bold">
+              [!] POTENTIALLY VULNERABLE
+            </div>
+            <p class="text-gray-300 leading-relaxed">${reason}</p>
+            <div class="text-amber-300">Action: Update to <span class="text-emerald-400">${target}</span> or verify vendor backport.</div>
+          </div>
+          <div class="mt-3 border-t border-gray-800 pt-2.5 text-[11px] text-gray-400">
+            ${riskLevel}
+          </div>
+        `;
+        }
+      }
+
+      // Stack offset visualizer
+      const offsetSlider = document.getElementById("offsetSlider");
+      const offsetLabel = document.getElementById("offsetLabel");
+      const stackStatus = document.getElementById("stackStatus");
+
+      function updateStackViz() {
+        const val = parseInt(offsetSlider.value, 10);
+        if (val < 64) {
+          offsetLabel.textContent = `Offset: +${val} bytes (In-bounds)`;
+          offsetLabel.className = "font-mono text-xs text-emerald-400";
+          stackStatus.innerHTML = `
+          <span class="text-emerald-400">[OK] Within buf[64]:</span> Offset +${val} falls inside the allocated 64-byte stack buffer. No out-of-bounds kernel memory leak occurs.
+        `;
+        } else {
+          const oob = val - 64;
+          offsetLabel.textContent = `Offset: +${val} bytes (+${oob}B Out-of-Bounds)`;
+          offsetLabel.className = "font-mono text-xs text-red-400";
+          stackStatus.innerHTML = `
+          <span class="text-red-400">[OOB TRIGGERED]</span> <code class="text-gray-200">buf_data</code> points <span class="text-amber-300">${oob} bytes past buf[64]</span>. Up to 64 bytes of adjacent kernel stack are leaked to the USB device and 1 byte is overwritten.
+        `;
+        }
+      }
+
+      document
+        .getElementById("checkBtn")
+        .addEventListener("click", evaluateKernel);
+      document.getElementById("kernelInput").addEventListener("keyup", (e) => {
+        if (e.key === "Enter") evaluateKernel();
+      });
+      document
+        .getElementById("usbStorageToggle")
+        .addEventListener("change", evaluateKernel);
+      document
+        .getElementById("usbAuthToggle")
+        .addEventListener("change", evaluateKernel);
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("kernelInput").value = btn.dataset.ver;
+          evaluateKernel();
+        });
+      });
+
+      offsetSlider.addEventListener("input", updateStackViz);
+
+      document.getElementById("copyCliBtn").addEventListener("click", () => {
+        const text = document.getElementById("cliCommands").innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.getElementById("copyCliBtn");
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = "Copy"), 1500);
+        });
+      });
+
+      // Initial render
+      evaluateKernel();
+      updateStackViz();
+    </script>
+  </body>
+</html>
